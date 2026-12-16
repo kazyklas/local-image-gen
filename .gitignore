@@ -17,3 +17,6 @@ dist/
 *.egg-info/
 test-results/
 requirements-audit.txt
+
+# Assembled project website (scripts/build-site.sh)
+/_site/

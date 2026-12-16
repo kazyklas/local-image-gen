@@ -5,7 +5,7 @@ COMPOSE ?= podman-compose
 # Build images in Docker *format* (not Docker the tool): the OCI format drops HEALTHCHECK.
 export BUILDAH_FORMAT ?= docker
 
-.PHONY: help up down logs test lint models ci fmt dev test-gpu test-e2e screenshots check audit
+.PHONY: help up down logs test lint models ci fmt dev test-gpu test-e2e screenshots check audit site site-serve
 
 help: ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | sort
@@ -62,3 +62,9 @@ check: ## Repository policy checks (agent docs, secrets, commit messages, compos
 	COMPOSE_PROFILES=external-comfyui $(COMPOSE) config -q
 
 ci: lint test check ## Everything CI runs, locally (the image build is a separate CI job)
+
+site: ## Assemble the project website into _site/ (site/ + the app's fonts, tokens and images)
+	scripts/build-site.sh
+
+site-serve: site ## Serve the project website on http://127.0.0.1:8771
+	$(UV) run python -m http.server 8771 --bind 127.0.0.1 --directory _site

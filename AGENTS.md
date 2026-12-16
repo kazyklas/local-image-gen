@@ -35,11 +35,14 @@ src/image_gen/              application package
 tests/{unit,integration,canary,e2e,gpu}/ + tests/fakes/comfy_fake.py (fake ComfyUI)
                             pytest; markers `gpu` and `e2e` are excluded from `make test`
 scripts/                    check-agent-docs.sh, check-no-secrets.sh, check-commits.sh, ensure-data-dirs.sh,
-                            phase0_baseline.py
+                            phase0_baseline.py build-site.sh
 presets.yaml models.json workflows/image-edit.json workflows/t2i.json   data, not code
 Dockerfile (built by Podman) compose.yaml compose.comfy-publish.yaml compose.isolation.yaml compose.host-network.yaml
 Makefile .env.example pyproject.toml uv.lock
-.github/                    CI + release workflows, Dependabot, issue/PR templates
+site/                       project website (static HTML/CSS, staticwebapp.config.json, 404.html);
+                            `make site` adds the app's tokens, fonts and docs images into _site/
+.github/                    CI + release + website (Azure Static Web Apps) workflows, Dependabot,
+                            issue/PR templates
 LICENSE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md
 ```
 
@@ -52,6 +55,7 @@ Run `make help` for the list. On systems without `make` (e.g. NixOS):
 - `make fmt` format and auto-fix
 - `make check` agent-docs, secrets, commit-message and compose-file checks
 - `make ci` = lint + test + check (what CI runs, minus e2e, audit and the Podman image build job)
+- `make site` / `make site-serve` assemble the website into `_site/` / serve it on http://127.0.0.1:8771
 - `make test-e2e` Playwright browser tests with `BACKEND=mock` (`E2E_CHROME=/path` uses an installed browser); `make screenshots`
 - `make test-gpu` real ComfyUI + GPU tests, manual only (never in CI)
 - `make audit` pip-audit over the locked dependencies (needs network)

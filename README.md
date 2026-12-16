@@ -4,6 +4,8 @@ Edit images on your own PC. Upload a picture, describe the change, get one to fi
 and browse them in a gallery that remembers everything. The model runs on your NVIDIA GPU inside
 containers; nothing is sent to any cloud service and there is no API cost.
 
+**Website:** <https://lively-island-004048203.4.azurestaticapps.net>
+
 ![Gallery: three variants of one edit](docs/screenshots/job.png)
 
 *Screenshots in this README were taken with the built-in mock backend (placeholder images). The

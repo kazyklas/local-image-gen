@@ -4,6 +4,11 @@ All notable changes are documented here. The format follows
 [Keep a Changelog 1.1](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Project website (`site/`, deployed to Azure Static Web Apps by `.github/workflows/site.yml`).
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
