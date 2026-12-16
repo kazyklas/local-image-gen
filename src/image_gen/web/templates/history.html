@@ -2,13 +2,17 @@
 {% block title %}{{ t('history.title') }} - {{ t('app.name') }}{% endblock %}
 {% block page %}history{% endblock %}
 {% block content %}
-<h1>{{ t('history.title') }}</h1>
+<div class="page-head">
+  <span class="chip eyebrow">{{ t('header.eyebrow.history') }}</span>
+  <h1><span class="title-grad">{{ t('history.title') }}</span></h1>
+  <p class="page-sub">{{ t('header.sub.history') }}</p>
+</div>
 {% if cleared is not none %}<p class="banner banner-ok" role="status">{{ t('history.cleared', count=cleared) }}</p>{% endif %}
 <p class="hint">{{ t('history.disk', used=disk.used, count=total, free=disk.free) }}</p>
 {% if not items %}
-<p>{{ t('history.empty') }}</p>
+<p class="empty-state">{{ t('history.empty') }}</p>
 {% else %}
-<ul class="history-grid">
+<ul class="history-tiles">
   {% for job in items %}
   <li class="history-card" data-job="{{ job.id }}" data-status="{{ job.status }}">
     {% set done = job.attempts | selectattr('status', 'equalto', 'done') | list %}
@@ -22,28 +26,42 @@
       <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Crect width='16' height='12' fill='%23808080'/%3E%3C/svg%3E" alt="" loading="lazy">
       {% endif %}
     </a>
-    <ol class="result-strip" data-gallery data-job="{{ job.id }}"{% if job.has_source %} data-source="/jobs/{{ job.id }}/files/source"{% endif %}
-        data-prompt="{{ job.prompt }}" data-total="{{ job.attempts | selectattr('status', 'equalto', 'done') | list | length }}">
-      {% for a in job.attempts if a.status == 'done' %}
-      <li><a class="tile" href="{{ a.url }}" data-lightbox data-n="{{ a.n }}"
-             aria-label="{{ t('job.open_result', n=a.n, total=job.attempts_requested) }}">
-        <img src="{{ a.thumb_url }}" alt="{{ job.prompt }} ({{ t('job.attempt', n=a.n) }})" loading="lazy"></a></li>
-      {% endfor %}
-    </ol>
-    <p class="card-prompt">{{ job.prompt }}</p>
-    <p class="card-meta">
-      <span class="badge badge-{{ job.status }}">{{ t('job.status.' ~ job.status) }}</span>
-      {{ job.preset }} &middot; {{ job.attempts_requested }}&times; &middot; {{ t('job.seed', seed=job.base_seed) }}
-      &middot; <time datetime="{{ job.created_at }}">{{ job.created_at[:16] | replace('T', ' ') }}</time>
-    </p>
-    <p class="card-actions">
-      <a class="button" href="/jobs/{{ job.id }}">{{ t('history.open') }}</a>
-      <a class="button" href="/?reuse={{ job.id }}">{{ t('job.reuse') }}</a>
-      {% if job.status not in ('queued', 'running') %}
-      <button type="button" class="button destructive" data-delete-job="{{ job.id }}"
-              data-confirm="{{ t('job.delete_confirm') }}">{{ t('job.delete') }}</button>
-      {% endif %}
-    </p>
+    <div class="card-body">
+      <p class="card-prompt">{{ job.prompt }}</p>
+      {#- The meta block is a fixed column of rows: chips, then the thumbs on a
+          row of their own, so every card in a grid row lines up. -#}
+      <p class="card-meta">
+        <span class="badge badge-{{ job.status }}">{{ t('job.status.' ~ job.status) }}</span>
+        <span class="chip">{{ job.preset }}</span>
+        <span class="chip">{{ t('chip.mode.' ~ job.mode) }}</span>
+        <span class="chip">{{ job.attempts_requested }}&times;</span>
+      </p>
+      <ol class="result-strip" data-gallery data-job="{{ job.id }}"{% if job.has_source %} data-source="/jobs/{{ job.id }}/files/source"{% endif %}
+          data-prompt="{{ job.prompt }}" data-total="{{ done | length }}">
+        {% for a in done[:3] %}
+        <li><a class="tile" href="{{ a.url }}" data-lightbox data-n="{{ a.n }}"
+               aria-label="{{ t('job.open_result', n=a.n, total=job.attempts_requested) }}">
+          <img src="{{ a.thumb_url }}" alt="{{ job.prompt }} ({{ t('job.attempt', n=a.n) }})" loading="lazy"></a></li>
+        {% endfor %}
+        {% if done | length > 3 %}
+        <li class="tile-more">+{{ done | length - 3 }}</li>
+        {% endif %}
+      </ol>
+      <p class="card-facts">
+        <span>{{ t('job.seed', seed=job.base_seed) }}</span>
+        <time datetime="{{ job.created_at }}">{{ job.created_at[:16] | replace('T', ' ') }}</time>
+      </p>
+      <div class="card-foot">
+        <a class="link-accent" href="/jobs/{{ job.id }}">{{ t('history.open') }}</a>
+        <span class="card-foot-actions">
+          <a class="button button-sm" href="/?reuse={{ job.id }}">{{ t('job.reuse') }}</a>
+          {% if job.status not in ('queued', 'running') %}
+          <button type="button" class="button button-sm destructive" data-delete-job="{{ job.id }}"
+                  data-confirm="{{ t('job.delete_confirm') }}">{{ t('history.delete_short') }}</button>
+          {% endif %}
+        </span>
+      </div>
+    </div>
   </li>
   {% endfor %}
 </ul>
@@ -54,15 +72,18 @@
 </nav>
 {% endif %}
 
-<section class="clear-history">
-  <h2>{{ t('history.clear_title') }}</h2>
-  <form method="post" action="/history/clear">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token or '' }}">
-    <label for="days">{{ t('history.clear_days') }}</label>
-    <input type="number" id="days" name="days" min="1" value="30" required>
-    <label class="checkbox"><input type="checkbox" name="confirm" value="yes" required> {{ t('history.clear_confirm') }}</label>
-    <button type="submit" class="button destructive">{{ t('history.clear_button') }}</button>
-  </form>
-</section>
+<details class="panel maintenance">
+  <summary>{{ t('history.maintenance') }}</summary>
+  <div class="maintenance-body">
+    <h2>{{ t('history.clear_title') }}</h2>
+    <form method="post" action="/history/clear">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token or '' }}">
+      <label for="days">{{ t('history.clear_days') }}</label>
+      <input type="number" id="days" name="days" min="1" value="30" required>
+      <label class="checkbox"><input type="checkbox" name="confirm" value="yes" required> {{ t('history.clear_confirm') }}</label>
+      <button type="submit" class="button destructive">{{ t('history.clear_button') }}</button>
+    </form>
+  </div>
+</details>
 {% endblock %}
 {% block after_main %}{% include "_lightbox.html" %}{% endblock %}

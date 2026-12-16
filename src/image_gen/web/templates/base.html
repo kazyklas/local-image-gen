@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
   <meta name="csrf-token" content="{{ csrf_token or '' }}">
   <title>{% block title %}{{ t('app.name') }}{% endblock %}</title>
   <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
@@ -16,7 +16,7 @@
 <body data-page="{% block page %}{% endblock %}">
   <a class="skip-link" href="#main">{{ t('nav.skip') }}</a>
   <header class="site-header">
-    <a href="/" class="brand">{{ t('app.name') }}</a>
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>{{ t('app.name') }}</a>
     <nav aria-label="Main">
       <a href="/" {% if active == 'new' %}aria-current="page"{% endif %}>{{ t('nav.new') }}</a>
       <a href="/history" {% if active == 'history' %}aria-current="page"{% endif %}>{{ t('nav.history') }}</a>
@@ -57,6 +57,11 @@
     {% endif %}
   </div>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="footer-name">{{ t('app.name') }}</span>
+    <span class="footer-tag">{{ t('footer.tag') }}</span>
+  </footer>
   {% block after_main %}{% endblock %}
 </body>
 </html>

@@ -9,6 +9,19 @@ All notable changes are documented here. The format follows
 ### Added
 - Project website (`site/`, deployed to Azure Static Web Apps by `.github/workflows/site.yml`).
 
+### Changed
+- Redesigned the app UI: dark-first "premium" direction with a lit teal backdrop, glass panels,
+  hairline geometry and Geist + Geist Mono (self-hosted, OFL) replacing the editorial direction's
+  Instrument Serif + Inter (those font files are gone); the start page, job page, history,
+  lightbox and mobile layout were all rebuilt on this system, and the website now uses the same
+  tokens and patterns so both read as one product. CSS, templates and a live summary line on the
+  start page; the API is
+  unchanged, and there is still no build step.
+
+### Fixed
+- The job page no longer shows a "Connection lost" notice when the server ends the SSE stream
+  right after a finished job; it only claims a lost connection while the job is still running.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

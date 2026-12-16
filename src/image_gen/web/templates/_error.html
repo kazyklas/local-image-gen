@@ -2,7 +2,10 @@
 {% block title %}{{ t('error.title') }} - {{ t('app.name') }}{% endblock %}
 {% block page %}error{% endblock %}
 {% block content %}
-<h1>{{ t('error.title') }}</h1>
-<p role="alert"><strong>{{ status }}</strong> &ndash; {{ message }}</p>
-<p><a class="button" href="/">{{ t('error.back') }}</a></p>
+<div class="auth-card">
+  <span class="chip eyebrow">{{ t('header.eyebrow.error') }}</span>
+  <h1><span class="title-grad">{{ t('error.title') }}</span></h1>
+  <p class="page-sub auth-sub" role="alert"><strong>{{ status }}</strong> &ndash; {{ message }}</p>
+  <p><a class="button" href="/">{{ t('error.back') }}</a></p>
+</div>
 {% endblock %}

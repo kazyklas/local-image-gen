@@ -11,6 +11,40 @@ STRINGS: dict[str, dict[str, str]] = {
         "nav.skip": "Skip to content",
         "nav.logout": "Sign out",
         "app.name": "image-gen",
+        "footer.tag": "Self-hosted image editing and text-to-image.",
+        "chip.mode.edit": "Edit",
+        "chip.mode.t2i": "Text-to-image",
+        # page headers: mono eyebrow chip + one-line muted subtitle
+        "header.eyebrow.index": "New job",
+        "header.eyebrow.job": "Job",
+        "header.eyebrow.history": "History",
+        "header.eyebrow.login": "Secure",
+        "header.eyebrow.error": "Error",
+        "header.sub.index": (
+            "Upload a picture and describe the change, or generate from text. Runs on your GPU."
+        ),
+        "header.sub.job": "Live status, variants and settings for this run.",
+        "header.sub.history": "Every job you have run, newest first.",
+        "header.sub.login": "Enter the access token to continue.",
+        # start page form
+        "form.drop": "Drop an image or choose a file",
+        "form.max_chip": "max {max_mb} MB",
+        "form.speed_per": "/ image",
+        "form.speed_first": "first ~{cold} s",
+        # the live summary in the form footer (assembled in upload.js)
+        "form.variant_one": "{n} variant",
+        "form.variant_many": "{n} variants",
+        "form.summary_seconds": "~{s} s",
+        # job page
+        "job.attempt_short": "V{n}",
+        "job.label.mode": "Mode",
+        "job.label.variants": "Variants",
+        "job.label.seed": "Seed",
+        "job.label.created": "Created",
+        "job.label.job": "Job id",
+        # history
+        "history.maintenance": "Maintenance",
+        "history.delete_short": "Delete",
         "banner.mock": "MOCK BACKEND: images are fake, no GPU is used.",
         "banner.not_ready": "Not ready. Generating would fail:",
         "banner.no_auth": (
@@ -110,8 +144,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "lightbox.counter": "{n} / {total}",
         "lightbox.compare_toggle": "Show original",
         "lightbox.compare_hold": "Hold to compare",
-        "lightbox.showing_original": "Showing the original",
-        "lightbox.showing_result": "Showing result {n}",
+        "lightbox.showing_original": "Original",
+        "lightbox.showing_result": "Result {n}",
         "lightbox.download": "Download",
         "lightbox.use_as_source": "Use as new source",
         "lightbox.reuse": "Reuse settings",

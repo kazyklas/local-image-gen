@@ -87,6 +87,30 @@ export function initUpload() {
     }),
   );
 
+  // Live footer summary: the selected speed's label, the variant count and a
+  // warm-number estimate ("Balanced · 2 variants · ~52 s"). The warm seconds
+  // come from the radio's data attributes (one per mode); all text from i18n.
+  const summary = document.getElementById("form-summary");
+  const attempts = document.getElementById("attempts");
+  const syncSummary = () => {
+    if (!summary) return;
+    const speed = form.querySelector('input[name="speed"]:checked');
+    const label = speed?.closest(".preset")?.querySelector(".preset-name")?.textContent?.trim() ?? "";
+    const n = Math.max(1, Number(attempts?.value) || 1);
+    const warm = Number(speed?.dataset[modeOf() === "t2i" ? "warmT2i" : "warm"] || 0);
+    const parts = [label, t(n === 1 ? "form.variant_one" : "form.variant_many", { n })];
+    if (warm > 0) parts.push(t("form.summary_seconds", { s: Math.round(warm * n) }));
+    summary.textContent = parts.filter(Boolean).join(" · ");
+  };
+  form.querySelectorAll('input[name="speed"]').forEach((radio) =>
+    radio.addEventListener("change", syncSummary),
+  );
+  form.querySelectorAll('input[name="mode"]').forEach((radio) =>
+    radio.addEventListener("change", syncSummary),
+  );
+  attempts?.addEventListener("input", syncSummary);
+  syncSummary();
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const hasSourceRef = form.querySelector('input[name="source_ref"]') !== null;
