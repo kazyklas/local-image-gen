@@ -93,7 +93,7 @@ never read, print, log or commit them.
   fresh workflow copy, explicit seed and unique filenames per attempt, no app-side caches.
   No module-level mutable state in `backends/` or `jobs/`. Covered by the canary test.
 - Persistence is plain files under `/data/jobs/<id>/` with a `meta.json` sidecar.
-- Conventional Commits (scopes: api backends jobs storage web container ci docs deps tests presets security release).
+- Conventional Commits (scopes: api backends jobs storage web container ci docs deps deps-dev tests presets security release).
   Never commit secrets, `.env`, models or user images.
 - A failing test is a blocker: never `xfail`/skip to get green, never loosen `mypy --strict`.
   No `# type: ignore` without a comment; no swallowed exceptions.

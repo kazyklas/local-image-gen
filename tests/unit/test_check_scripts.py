@@ -155,6 +155,24 @@ def test_commits_root_initial_commit_is_exempt(repo: Path) -> None:
     assert run(COMMITS, cwd=repo).returncode == 0
 
 
+def test_commits_merges_and_dependabot_dev_scope_pass(repo: Path) -> None:
+    """pull_request runs check GitHub's synthetic merge commit; Dependabot uses `deps-dev`."""
+    (repo / "a").write_text("1")
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", "feat: base")
+    git(repo, "checkout", "-q", "-b", "side")
+    (repo / "b").write_text("1")
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", "build(deps-dev): Bump types-pyyaml")
+    git(repo, "checkout", "-q", "-")
+    (repo / "c").write_text("1")
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", "fix: other")
+    git(repo, "merge", "-q", "--no-ff", "-m", "Merge abc123 into def456", "side")
+    r = run(COMMITS, cwd=repo)
+    assert r.returncode == 0, r.stderr
+
+
 ENSURE_DIRS = ROOT / "scripts" / "ensure-data-dirs.sh"
 
 
