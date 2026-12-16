@@ -29,8 +29,8 @@ src/image_gen/              application package
   backends/                 base.py (Protocol), comfyui.py, comfy_checks.py, workflow.py, ollama_unload.py, mock.py, restarter.py, factory.py
   storage/                  ids.py (UUIDv7), images.py (validation, working copy), store.py (files + meta.json)
   jobs/                     models.py (JobMeta schema), queue.py (JobManager), runner.py (clean-context sequence), events.py (SSE hub)
-  web/                      Jinja2 templates + static assets (no build step; fonts are
-                            self-hosted woff2 under static/fonts/, OFL licences included),
+  web/                      Jinja2 templates + static assets (no build step; fonts are Geist +
+                            Geist Mono, self-hosted woff2 under static/fonts/, OFL licences included),
                             strings.py (i18n)
 tests/{unit,integration,canary,e2e,gpu}/ + tests/fakes/comfy_fake.py (fake ComfyUI)
                             pytest; markers `gpu` and `e2e` are excluded from `make test`

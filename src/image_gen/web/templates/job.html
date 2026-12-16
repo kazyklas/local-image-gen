@@ -2,19 +2,7 @@
 {% block title %}{{ t('job.title') }} {{ state.id[:8] }} - {{ t('app.name') }}{% endblock %}
 {% block page %}job{% endblock %}
 {% block content %}
-<h1>{{ t('job.title') }}</h1>
 <section class="job" id="job" data-job="{{ state.id }}" data-status="{{ state.status }}" aria-live="polite" aria-busy="{{ 'true' if state.status in ('queued', 'running') else 'false' }}">
-  <dl class="meta-list">
-    <dt>{{ t('job.prompt') }}</dt><dd>{{ state.prompt }}</dd>
-    {% if state.negative %}<dt>{{ t('job.negative') }}</dt><dd>{{ state.negative }}</dd>{% endif %}
-    <dt>{{ t('job.preset') }}</dt><dd>{{ state.preset }}</dd>
-  </dl>
-  {% if state.has_source %}
-  <figure class="original">
-    <img src="/jobs/{{ state.id }}/files/thumb-source" alt="{{ t('job.original') }}" width="160">
-    <figcaption>{{ t('job.original') }}</figcaption>
-  </figure>
-  {% endif %}
   <div id="job-state">{% include "_job_state.html" %}</div>
   <p id="job-message" class="form-error" role="alert" hidden></p>
 </section>

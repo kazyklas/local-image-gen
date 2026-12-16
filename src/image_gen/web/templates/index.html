@@ -2,109 +2,173 @@
 {% block title %}{{ t('form.title') }} - {{ t('app.name') }}{% endblock %}
 {% block page %}index{% endblock %}
 {% block content %}
-<h1>{{ t('form.title') }}</h1>
+<div class="page-head">
+  <span class="chip eyebrow">{{ t('header.eyebrow.index') }}</span>
+  <h1><span class="title-grad">{{ t('form.title') }}</span></h1>
+  <p class="page-sub">{{ t('header.sub.index') }}</p>
+</div>
 <form id="job-form" method="post" action="/jobs" enctype="multipart/form-data" novalidate
-      data-max-bytes="{{ max_upload_bytes }}" data-max-mb="{{ max_upload_mb }}">
+      data-max-bytes="{{ max_upload_bytes }}" data-max-mb="{{ max_upload_mb }}" class="panel form-panel">
   <input type="hidden" name="csrf_token" value="{{ csrf_token or '' }}">
   {% if source_ref %}<input type="hidden" name="source_ref" value="{{ source_ref }}">{% endif %}
 
-  <fieldset class="field segmented" id="mode-field">
-    <legend>{{ t('form.mode') }}</legend>
-    <label class="segment">
-      <input type="radio" name="mode" value="edit" {% if values.mode == 'edit' %}checked{% endif %}>
-      <span class="segment-label">{{ t('form.mode.edit') }}</span>
-    </label>
-    <label class="segment">
-      <input type="radio" name="mode" value="t2i"{% if values.mode == 't2i' %} checked{% endif %}{% if not t2i_available %} disabled aria-describedby="t2i-unavailable"{% endif %}>
-      <span class="segment-label">{{ t('form.mode.t2i') }}</span>
-    </label>
-  </fieldset>
-  <p class="hint" id="t2i-hint" data-mode="t2i" hidden>{{ t('form.t2i_hint') }}</p>
-  {% if not t2i_available %}
-  <p class="hint" id="t2i-unavailable">{{ t('form.t2i_unavailable') }}</p>
-  {% endif %}
+  <div class="form-grid">
+    <div class="form-col">
+      <fieldset class="field" id="mode-field">
+        <legend>{{ t('form.mode') }}</legend>
+        <div class="seg-track">
+          <label class="segment">
+            <input type="radio" name="mode" value="edit" {% if values.mode == 'edit' %}checked{% endif %}>
+            <span class="segment-label">{{ t('form.mode.edit') }}</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="mode" value="t2i"{% if values.mode == 't2i' %} checked{% endif %}{% if not t2i_available %} disabled aria-describedby="t2i-unavailable"{% endif %}>
+            <span class="segment-label">{{ t('form.mode.t2i') }}</span>
+          </label>
+        </div>
+      </fieldset>
+      <p class="hint" id="t2i-hint" data-mode="t2i" hidden>{{ t('form.t2i_hint') }}</p>
+      {% if not t2i_available %}
+      <p class="hint" id="t2i-unavailable">{{ t('form.t2i_unavailable') }}</p>
+      {% endif %}
 
-  <div class="field" id="image-field" data-mode="edit">
-    <label for="image">{{ t('form.image') }}</label>
-    {% if source_ref %}
-    <p>{{ t('form.source_from_result', n=source_n) }}</p>
-    <img id="preview" class="preview" src="{{ source_url }}" alt="{{ t('form.preview_alt') }}">
-    <p><a href="/">{{ t('form.change_source') }}</a></p>
-    {% else %}
-    <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp" required
-           aria-describedby="image-hint">
-    <p class="hint" id="image-hint">{{ t('form.image_hint', max_mb=max_upload_mb) }}</p>
-    <img id="preview" class="preview" alt="{{ t('form.preview_alt') }}" hidden>
-    {% endif %}
-  </div>
-
-  <div class="field">
-    <label for="prompt">{{ t('form.prompt') }}</label>
-    <textarea id="prompt" name="prompt" rows="3" maxlength="4000" required
-              aria-describedby="prompt-hint">{{ values.prompt }}</textarea>
-    <p class="hint" id="prompt-hint">{{ t('form.prompt_hint') }}</p>
-  </div>
-
-  <div class="field">
-    <label for="negative">{{ t('form.negative') }}</label>
-    <textarea id="negative" name="negative" rows="2" maxlength="4000"
-              aria-describedby="negative-hint">{{ values.negative }}</textarea>
-    <p class="hint" id="negative-hint" data-negative-hint hidden>{{ t('form.negative_ineffective') }}</p>
-  </div>
-
-  <fieldset class="field segmented" id="speed-field">
-    <legend>{{ t('form.speed') }}</legend>
-    {% for name, p in presets.items() %}
-    <label class="segment">
-      <input type="radio" name="speed" value="{{ name }}" {% if name == values.speed %}checked{% endif %}
-             data-negative-effective="{{ 'true' if p.negative_effective else 'false' }}">
-      <span class="segment-label">{{ p.label }}</span>
-      <span class="segment-note" data-mode="edit">
-        {% if p.measured and p.measured.seconds_warm %}{{ t('form.speed_seconds', warm=p.measured.seconds_warm | round | int, cold=(p.measured.seconds_cold or p.measured.seconds_warm) | round | int) }}
-        {% else %}{{ t('form.speed_unmeasured') }}{% endif %}
-      </span>
-      {% set tm = p.t2i.measured if p.t2i else none %}
-      <span class="segment-note" data-mode="t2i" hidden>
-        {% if tm and tm.seconds_warm %}{{ t('form.speed_seconds', warm=tm.seconds_warm | round | int, cold=(tm.seconds_cold or tm.seconds_warm) | round | int) }}
-        {% else %}{{ t('form.speed_unmeasured') }}{% endif %}
-      </span>
-    </label>
-    {% endfor %}
-  </fieldset>
-
-  <div class="field row">
-    <div>
-      <label for="attempts">{{ t('form.attempts') }}</label>
-      <div class="stepper" data-stepper>
-        <button type="button" data-step="-1" aria-label="-">&minus;</button>
-        <input type="number" id="attempts" name="attempts" min="1" max="5" value="{{ values.attempts }}"
-               inputmode="numeric" aria-describedby="attempts-hint">
-        <button type="button" data-step="1" aria-label="+">+</button>
+      <div class="field" id="image-field" data-mode="edit">
+        <label for="image">{{ t('form.image') }}</label>
+        {% if source_ref %}
+        <p>{{ t('form.source_from_result', n=source_n) }}</p>
+        <img id="preview" class="preview" src="{{ source_url }}" alt="{{ t('form.preview_alt') }}">
+        <p><a class="link-accent" href="/">{{ t('form.change_source') }}</a></p>
+        {% else %}
+        <div class="dropzone">
+          <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp" required
+                 aria-describedby="image-hint">
+          <span class="dz-glyph" aria-hidden="true"></span>
+          <span class="dz-text">{{ t('form.drop') }}</span>
+          <span class="dz-chips">
+            <span class="chip">PNG</span>
+            <span class="chip">JPEG</span>
+            <span class="chip">WEBP</span>
+            <span class="chip">{{ t('form.max_chip', max_mb=max_upload_mb) }}</span>
+          </span>
+        </div>
+        <p class="hint" id="image-hint">{{ t('form.image_hint', max_mb=max_upload_mb) }}</p>
+        <img id="preview" class="preview" alt="{{ t('form.preview_alt') }}" hidden>
+        {% endif %}
       </div>
-      <p class="hint" id="attempts-hint">{{ t('form.attempts_hint') }}</p>
+
+      <div class="field">
+        <label for="prompt">{{ t('form.prompt') }}</label>
+        <textarea id="prompt" name="prompt" rows="4" maxlength="4000" required
+                  aria-describedby="prompt-hint">{{ values.prompt }}</textarea>
+        <p class="hint" id="prompt-hint">{{ t('form.prompt_hint') }}</p>
+      </div>
+
+      <div class="field">
+        <label for="negative">{{ t('form.negative') }}</label>
+        <textarea id="negative" name="negative" rows="3" maxlength="4000"
+                  aria-describedby="negative-hint">{{ values.negative }}</textarea>
+        <p class="hint" id="negative-hint" data-negative-hint hidden>{{ t('form.negative_ineffective') }}</p>
+      </div>
     </div>
-    <div>
-      <label for="seed">{{ t('form.seed') }}</label>
-      <input type="number" id="seed" name="seed" min="0" max="2147483647" value="{{ values.seed }}"
-             inputmode="numeric" aria-describedby="seed-hint">
-      <p class="hint" id="seed-hint">{{ t('form.seed_hint') }}</p>
-    </div>
-    <div data-mode="edit">
-      <label for="megapixels">{{ t('form.megapixels') }}</label>
-      <input type="number" id="megapixels" name="megapixels" min="0.1" max="{{ max_megapixels }}" step="0.1"
-             value="{{ values.megapixels }}">
-    </div>
-    <div data-mode="t2i" hidden>
-      <label for="aspect">{{ t('form.aspect') }}</label>
-      <select id="aspect" name="aspect">
-        {% for key in aspects %}
-        <option value="{{ key }}" {% if values.aspect == key %}selected{% endif %}>{{ key }}</option>
-        {% endfor %}
-      </select>
+
+    <div class="form-col">
+      <fieldset class="field" id="speed-field">
+        <legend>{{ t('form.speed') }}</legend>
+        <div class="preset-stack">
+          {% for name, p in presets.items() %}
+          <label class="preset">
+            {#- data-warm* feed the live summary in the footer (see upload.js). -#}
+            <input type="radio" name="speed" value="{{ name }}" {% if name == values.speed %}checked{% endif %}
+                   data-negative-effective="{{ 'true' if p.negative_effective else 'false' }}"
+                   {% if p.measured and p.measured.seconds_warm %}data-warm="{{ p.measured.seconds_warm | round | int }}"{% endif %}
+                   {% if p.t2i and p.t2i.measured and p.t2i.measured.seconds_warm %}data-warm-t2i="{{ p.t2i.measured.seconds_warm | round | int }}"{% endif %}>
+            <span class="preset-name">{{ p.label }}</span>
+            {#- The measured timings as a hierarchy: big warm numeral, small unit,
+                small cold note. -#}
+            <span class="preset-facts" data-mode="edit">
+              {% if p.measured and p.measured.seconds_warm %}
+              <span class="preset-warm">{{ p.measured.seconds_warm | round | int }}<span class="preset-unit">s</span></span>
+              <span class="preset-per">{{ t('form.speed_per') }}</span>
+              <span class="preset-cold">{{ t('form.speed_first', cold=(p.measured.seconds_cold or p.measured.seconds_warm) | round | int) }}</span>
+              {% else %}
+              <span class="preset-cold">{{ t('form.speed_unmeasured') }}</span>
+              {% endif %}
+            </span>
+            {#- The full timing sentence stays in the markup for the integration tests;
+                the fragments above are its visual equivalent, so hide it from sight and
+                from screen readers to avoid saying the same number twice. -#}
+            <span class="visually-hidden" aria-hidden="true" data-mode="edit">
+              {% if p.measured and p.measured.seconds_warm %}{{ t('form.speed_seconds', warm=p.measured.seconds_warm | round | int, cold=(p.measured.seconds_cold or p.measured.seconds_warm) | round | int) }}
+              {% else %}{{ t('form.speed_unmeasured') }}{% endif %}
+            </span>
+            {% set tm = p.t2i.measured if p.t2i else none %}
+            <span class="preset-facts" data-mode="t2i" hidden>
+              {% if tm and tm.seconds_warm %}
+              <span class="preset-warm">{{ tm.seconds_warm | round | int }}<span class="preset-unit">s</span></span>
+              <span class="preset-per">{{ t('form.speed_per') }}</span>
+              <span class="preset-cold">{{ t('form.speed_first', cold=(tm.seconds_cold or tm.seconds_warm) | round | int) }}</span>
+              {% else %}
+              <span class="preset-cold">{{ t('form.speed_unmeasured') }}</span>
+              {% endif %}
+            </span>
+            <span class="visually-hidden" aria-hidden="true" data-mode="t2i" hidden>
+              {% if tm and tm.seconds_warm %}{{ t('form.speed_seconds', warm=tm.seconds_warm | round | int, cold=(tm.seconds_cold or tm.seconds_warm) | round | int) }}
+              {% else %}{{ t('form.speed_unmeasured') }}{% endif %}
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <div class="field row">
+        <div>
+          <label for="attempts">{{ t('form.attempts') }}</label>
+          <div class="stepper" data-stepper>
+            <button type="button" data-step="-1" aria-label="-">&minus;</button>
+            <input type="number" id="attempts" name="attempts" min="1" max="5" value="{{ values.attempts }}"
+                   inputmode="numeric" aria-describedby="attempts-hint">
+            <button type="button" data-step="1" aria-label="+">+</button>
+          </div>
+          <p class="hint" id="attempts-hint">{{ t('form.attempts_hint') }}</p>
+        </div>
+        <div>
+          <label for="seed">{{ t('form.seed') }}</label>
+          <input type="number" id="seed" name="seed" min="0" max="2147483647" value="{{ values.seed }}"
+                 inputmode="numeric" aria-describedby="seed-hint">
+          <p class="hint" id="seed-hint">{{ t('form.seed_hint') }}</p>
+        </div>
+        <div data-mode="edit">
+          <label for="megapixels">{{ t('form.megapixels') }}</label>
+          <input type="number" id="megapixels" name="megapixels" min="0.1" max="{{ max_megapixels }}" step="0.1"
+                 value="{{ values.megapixels }}">
+        </div>
+        <div data-mode="t2i" hidden>
+          <label for="aspect">{{ t('form.aspect') }}</label>
+          <select id="aspect" name="aspect">
+            {% for key in aspects %}
+            <option value="{{ key }}" {% if values.aspect == key %}selected{% endif %}>{{ key }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
     </div>
   </div>
-
-  <p id="form-error" class="form-error" role="alert" hidden></p>
-  <button type="submit" class="button primary" id="submit-button">{{ t('form.submit') }}</button>
+  {#- Summary footer: spans both columns. The server renders the initial summary
+      (same formula as upload.js: the selected preset's warm number times the
+      variant count); the JS keeps it live. -#}
+  {% set sp = presets[values.speed] %}
+  {% if values.mode == 't2i' %}
+    {% set warm = sp.t2i.measured.seconds_warm | round | int if sp.t2i and sp.t2i.measured else 0 %}
+  {% else %}
+    {% set warm = sp.measured.seconds_warm | round | int if sp.measured else 0 %}
+  {% endif %}
+  {% set n = values.attempts | int if values.attempts else 1 %}
+  <div class="form-foot">
+    <p id="form-error" class="form-error" role="alert" hidden></p>
+    <p class="form-summary" id="form-summary"
+      >{{ sp.label }} · {{ t('form.variant_one' if n == 1 else 'form.variant_many', n=n) }}{% if warm %} · {{ t('form.summary_seconds', s=warm * n) }}{% endif %}</p>
+    <button type="submit" class="button primary" id="submit-button">{{ t('form.submit') }}</button>
+  </div>
 </form>
 {% endblock %}

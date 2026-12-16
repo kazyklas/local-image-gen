@@ -13,6 +13,9 @@ const EVENTS = [
   "job_cancelled",
 ];
 const TERMINAL = new Set(["job_done", "job_failed", "job_cancelled"]);
+// Page-level statuses that mean "the run is over": the server ends the SSE
+// stream right after them, so an "error" at that point is a normal close.
+const FINISHED_PAGE = new Set(["done", "partial", "failed", "cancelled", "interrupted"]);
 
 export function initJob() {
   const job = document.getElementById("job");
@@ -63,11 +66,28 @@ export function initJob() {
     for (const type of EVENTS) {
       source.addEventListener(type, async () => {
         await refresh();
-        if (TERMINAL.has(type)) source.close();
+        if (TERMINAL.has(type)) {
+          // The server closes the stream right after a terminal event; the browser may
+          // fire "error" during the refresh above. Clear any stale notice and stop.
+          say("");
+          source.close();
+        }
       });
     }
-    source.addEventListener("error", () => {
+    source.addEventListener("error", async () => {
       if (source.readyState === EventSource.CLOSED) return;
+      // The server closes the stream the moment a job finishes (subscribe()
+      // sends the snapshot and stops), and the browser then retries. Only a
+      // close while the job is still active is alarming: re-check the state
+      // (this also refreshes the page), stop quietly once it is finished, and
+      // claim a lost connection otherwise — the browser reconnects on its own.
+      await refresh();
+      const status = stateBox.querySelector("#job-status")?.dataset.status ?? "";
+      if (FINISHED_PAGE.has(status)) {
+        source.close();
+        say("");
+        return;
+      }
       say(t("job.connection_lost"));
     });
   }

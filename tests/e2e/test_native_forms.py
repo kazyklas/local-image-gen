@@ -197,6 +197,8 @@ def test_delete_old_jobs_removes_only_the_old_jobs_from_the_history(
     expect(old_card).to_be_visible()
     expect(new_card).to_be_visible()
 
+    # the clear form lives inside the "Maintenance" details panel: open it first
+    page.locator("details.maintenance summary").click()
     page.fill("#days", "30")
     page.get_by_label("I understand this permanently deletes those jobs.").check()
     response = submit_natively(

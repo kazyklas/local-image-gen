@@ -1,48 +1,121 @@
-{#- Server-rendered job state: header + attempt grid. Re-fetched by job.js on every state event. -#}
-<div class="job-status" id="job-status" data-status="{{ state.status }}">
-  <span class="badge badge-{{ state.status }}">{{ t('job.status.' ~ state.status) }}</span>
-  {% if state.status == 'queued' and state.position is not none %}
-  <span>{{ t('job.queue_position', position=state.position) }}</span>
-  {% elif state.position == 0 %}
-  <span>{{ t('job.running_now') }}</span>
-  {% endif %}
+{#- Server-rendered job state: header row, spec sheet, tile grid. Re-fetched by
+    job.js on every state event, so it must stay self-contained. -#}
+<div class="job-head">
+  <div class="job-head-main">
+    {#- The status chip rides on the eyebrow line, above the H1: after a long
+        prompt it would otherwise float mid-line. -#}
+    <div class="job-eyebrow-row">
+      <span class="chip eyebrow">{{ t('header.eyebrow.job') }}</span>
+      <div class="job-status" id="job-status" data-status="{{ state.status }}">
+        <span class="badge badge-{{ state.status }}">{{ t('job.status.' ~ state.status) }}</span>
+        {% if state.status == 'queued' and state.position is not none %}
+        <span>{{ t('job.queue_position', position=state.position) }}</span>
+        {% elif state.position == 0 %}
+        <span>{{ t('job.running_now') }}</span>
+        {% endif %}
+      </div>
+    </div>
+    {#- The job's own prompt is the H1 (clamped to two lines by CSS); the
+        generic title is the fallback for an empty prompt. -#}
+    <h1 class="job-title" title="{{ state.prompt or t('job.title') }}">{{ state.prompt or t('job.title') }}</h1>
+    <p class="page-sub">{{ t('header.sub.job') }}</p>
+  </div>
+  <div class="job-head-side">
+    <div class="actions" id="job-actions">
+      {% if state.status in ('queued', 'running') %}
+      <button type="button" class="button" data-action="cancel">{{ t('job.cancel') }}</button>
+      {% else %}
+      {% if state.attempts | selectattr('status', 'in', ['failed', 'cancelled', 'interrupted']) | list %}
+      <button type="button" class="button" data-action="retry">{{ t('job.retry') }}</button>
+      {% endif %}
+      <button type="button" class="button destructive" data-action="delete"
+              data-confirm="{{ t('job.delete_confirm') }}">{{ t('job.delete') }}</button>
+      {% endif %}
+      <a class="button" href="/?reuse={{ state.id }}">{{ t('job.reuse') }}</a>
+    </div>
+  </div>
 </div>
 {% if state.warnings %}
 <details class="notes"><summary>{{ t('job.warnings') }}</summary>
   <ul>{% for w in state.warnings %}<li><code>{{ w }}</code></li>{% endfor %}</ul>
 </details>
 {% endif %}
-<div class="actions" id="job-actions">
-  {% if state.status in ('queued', 'running') %}
-  <button type="button" class="button" data-action="cancel">{{ t('job.cancel') }}</button>
-  {% else %}
-  {% if state.attempts | selectattr('status', 'in', ['failed', 'cancelled', 'interrupted']) | list %}
-  <button type="button" class="button" data-action="retry">{{ t('job.retry') }}</button>
+{#- The spec sheet: one hairline grid. Prompt (and Avoid, when set) span every
+    column; the six fact cells fill whole rows at every breakpoint, so the
+    1px grid gaps never expose empty track. -#}
+<div class="panel spec-sheet">
+  {#- The prompt already heads the page as the H1; with an empty prompt the H1
+      falls back to "Job" and the row is dropped entirely (no empty value). -#}
+  {% if state.negative %}
+  <div class="spec-cell spec-wide">
+    <span class="spec-label">{{ t('job.negative') }}</span>
+    <span class="spec-value">{{ state.negative }}</span>
+  </div>
   {% endif %}
-  <button type="button" class="button destructive" data-action="delete"
-          data-confirm="{{ t('job.delete_confirm') }}">{{ t('job.delete') }}</button>
-  {% endif %}
-  <a class="button" href="/?reuse={{ state.id }}">{{ t('job.reuse') }}</a>
+  <div class="spec-cell">
+    <span class="spec-label">{{ t('job.preset') }}</span>
+    <span class="spec-value">{{ state.preset }}</span>
+  </div>
+  <div class="spec-cell">
+    <span class="spec-label">{{ t('job.label.mode') }}</span>
+    <span class="spec-value">{{ t('chip.mode.' ~ state.mode) }}</span>
+  </div>
+  <div class="spec-cell">
+    <span class="spec-label">{{ t('job.label.variants') }}</span>
+    <span class="spec-value">{{ state.attempts_requested }}</span>
+  </div>
+  <div class="spec-cell">
+    <span class="spec-label">{{ t('job.label.seed') }}</span>
+    <span class="spec-value spec-mono">{{ state.base_seed }}</span>
+  </div>
+  <div class="spec-cell">
+    <span class="spec-label">{{ t('job.label.created') }}</span>
+    <span class="spec-value spec-mono"><time datetime="{{ state.created_at }}">{{ state.created_at[:16] | replace('T', ' ') }}</time></span>
+  </div>
+  <div class="spec-cell">
+    <span class="spec-label">{{ t('job.label.job') }}</span>
+    <span class="spec-value"><span class="chip chip-id">{{ state.id }}</span></span>
+  </div>
 </div>
-<ol class="attempts" id="attempts" data-gallery data-job="{{ state.id }}"
+{#- Original and variants as one edge-to-edge tile grid; the outline hairlines of
+    neighbouring tiles overlap into a single 1px line, and the empty tracks stay
+    transparent (no backdrop slab when a job has few variants). -#}
+{#- tiles--nN drives the desktop column count (one column per tile, up to
+    four): N is the original (when there is one) plus every attempt tile. -#}
+{% set tile_count = (state.attempts | length) + (1 if state.has_source else 0) %}
+<ol class="tile-grid tiles--n{{ tile_count }}" id="attempts" data-gallery data-job="{{ state.id }}"
     {% if state.has_source %}data-source="/jobs/{{ state.id }}/files/source"{% endif %}
     data-prompt="{{ state.prompt }}"
     data-total="{{ state.attempts | selectattr('status', 'equalto', 'done') | list | length }}">
+  {% if state.has_source %}
+  <li class="tile-card tile-original">
+    <span class="tile-img">
+      <img src="/jobs/{{ state.id }}/files/thumb-source" alt="{{ t('job.original') }}" loading="lazy">
+    </span>
+    <div class="tile-foot">
+      <span class="chip chip-strong chip-original">{{ t('job.original') }}</span>
+    </div>
+  </li>
+  {% endif %}
   {% for a in state.attempts %}
-  <li class="attempt" data-n="{{ a.n }}" data-status="{{ a.status }}">
+  <li class="attempt tile-card" data-n="{{ a.n }}" data-status="{{ a.status }}">
     {% if a.status == 'done' %}
-    <a class="tile" href="{{ a.url }}" data-lightbox data-n="{{ a.n }}"
+    <a class="tile-img" href="{{ a.url }}" data-lightbox data-n="{{ a.n }}"
        aria-label="{{ t('job.open_result', n=a.n, total=state.attempts_requested) }}">
       <img src="{{ a.thumb_url }}" alt="{{ state.prompt }} ({{ t('job.attempt', n=a.n) }})" loading="lazy">
     </a>
     {% else %}
-    <div class="tile placeholder">
+    <div class="tile-img placeholder">
       {% if a.status == 'running' %}
       <progress max="100" value="0" data-progress aria-label="{{ t('job.attempt', n=a.n) }}"></progress>
       {% endif %}
     </div>
     {% endif %}
-    <p class="attempt-title">{{ t('job.attempt', n=a.n) }} &middot; {{ t('job.seed', seed=a.seed) }}</p>
+    <div class="tile-foot">
+      <span class="chip chip-strong">{{ t('job.attempt_short', n=a.n) }}</span>
+      <span class="tile-seed">{{ t('job.seed', seed=a.seed) }}</span>
+    </div>
+    {% if a.status != 'done' %}
     <p class="attempt-note" {% if a.status == 'running' %}data-progress-text{% endif %}>
       {% if a.status == 'pending' %}{{ t('job.attempt.pending') }}
       {% elif a.status == 'running' %}{{ t('job.attempt.starting') }}
@@ -50,6 +123,7 @@
       {% elif a.status == 'cancelled' %}{{ t('job.attempt.cancelled') }}
       {% elif a.status == 'interrupted' %}{{ t('job.attempt.interrupted') }}{% endif %}
     </p>
+    {% endif %}
   </li>
   {% endfor %}
 </ol>

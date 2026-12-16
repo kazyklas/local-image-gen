@@ -22,89 +22,100 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header" id="top">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top">image-gen</a>
-      <nav aria-label="Main">
-        <a href="#features">Features</a>
-        <a href="#results">Results</a>
-        <a href="#how-it-works">How it works</a>
-        <a href="#screens">Screens</a>
-        <a href="#get-started">Get started</a>
-      </nav>
-      <a class="pill gh" href="https://github.com/kazyklas/local-image-gen">GitHub</a>
-    </div>
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>image-gen</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#get-started">Get started</a>
+    </nav>
+    <a class="button gh-pill" href="https://github.com/kazyklas/local-image-gen">GitHub <span aria-hidden="true">&#8599;</span></a>
   </header>
 
   <main id="main" tabindex="-1">
 
     <!-- Hero -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap">
-        <p class="eyebrow">Open source &middot; Self-hosted &middot; Runs in containers</p>
-        <h1 id="hero-title">Edit images and generate them from text — on <em>your own GPU</em>.</h1>
-        <p class="lede">Upload a picture, describe the change, get one to five variants back — or
-        generate images from text alone. image-gen runs on your own PC with an NVIDIA GPU, inside
-        containers. Nothing is sent to any cloud service, and there is no API cost.</p>
-        <div class="hero-actions">
-          <a class="pill primary" href="#get-started">Get started</a>
-          <a class="pill" href="https://github.com/kazyklas/local-image-gen">View on GitHub</a>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div>
+          <span class="chip eyebrow">Self-hosted &middot; Open source</span>
+          <h1 id="hero-title">Edit images and generate them from text — on <span class="title-grad">your own GPU</span>.</h1>
+          <p class="lede">Upload a picture, describe the change, get one to five variants back — or
+          generate images from text alone. image-gen runs on your own PC with an NVIDIA GPU, inside
+          containers. Nothing is sent to any cloud service, and there is no API cost.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#get-started">Get started</a>
+            <a class="button" href="https://github.com/kazyklas/local-image-gen">View on GitHub</a>
+          </div>
         </div>
         <figure class="hero-figure">
-          <div class="plate"><img src="assets/img/t2i-balanced.webp" width="1024" height="1024"
-            alt="Text-to-image result, balanced preset: a cozy wooden cabin in a snowy pine forest at dusk, warm light in the windows."></div>
-          <figcaption>Generated from text &middot; balanced &middot; 24&nbsp;s on an RTX&nbsp;5070&nbsp;Ti</figcaption>
+          <div class="panel panel-glow hero-frame">
+            <img src="assets/img/t2i-balanced.webp" width="1024" height="1024"
+              alt="Text-to-image result, balanced preset: a cozy wooden cabin in a snowy pine forest at dusk, warm light in the windows.">
+          </div>
+          <span class="hero-chip tl">Qwen-Image &middot; 8 steps</span>
+          <span class="hero-chip br">~26&nbsp;s on 16&nbsp;GB</span>
         </figure>
       </div>
     </section>
 
-    <!-- Features -->
+    <!-- Features: a bento of glass tiles -->
     <section class="section" id="features" aria-labelledby="features-title">
       <div class="wrap">
-        <p class="eyebrow">Features</p>
+        <span class="chip eyebrow">Features</span>
         <h2 id="features-title">Everything runs on your machine</h2>
-        <ul class="features-grid">
-          <li>
+        <ul class="bento">
+          <li class="panel big">
+            <span class="chip">Edit</span>
             <h3>Prompt-based editing</h3>
             <p>Describe the change in words and Qwen-Image-Edit-2511 (GGUF Q4_K_M), driven through
             ComfyUI, applies it to your picture.</p>
           </li>
-          <li>
+          <li class="panel half">
+            <span class="chip">Generate</span>
             <h3>Generate from text</h3>
             <p>No source picture: Qwen-Image-2512 creates images from a prompt, with an aspect ratio
             to pick instead. Its model files are an optional extra download.</p>
           </li>
-          <li>
+          <li class="panel half">
+            <span class="chip">Presets</span>
             <h3>Speed presets</h3>
             <p>Fast, balanced and quality presets, with timings measured on a real GPU.</p>
           </li>
-          <li>
+          <li class="panel big">
+            <span class="chip">Variants</span>
             <h3>One to five variants</h3>
             <p>Each prompt returns 1–5 variants, each with its own seed, shown as they finish.</p>
           </li>
-          <li>
+          <li class="panel wide">
+            <span class="chip">Isolation</span>
             <h3>Clean context on every run</h3>
             <p>The GPU is freed — and checked — before and after each job; each attempt starts from a
             fresh workflow and its own seed. Nothing from a previous prompt can leak in.</p>
           </li>
-          <li>
+          <li class="panel wide">
+            <span class="chip">History</span>
             <h3>Persistent history</h3>
             <p>Every job is kept on disk, so your gallery remembers everything.</p>
           </li>
-          <li>
+          <li class="panel half">
+            <span class="chip">Viewer</span>
             <h3>Full-screen viewer</h3>
-            <p>Swipe, keyboard navigation and hold-to-compare with the original, plus “use this
-            result as the new source” and “reuse settings”.</p>
+            <p>Swipe, keyboard navigation and hold-to-compare with the original, plus &ldquo;use this
+            result as the new source&rdquo; and &ldquo;reuse settings&rdquo;.</p>
           </li>
-          <li>
+          <li class="panel big">
+            <span class="chip">Resilience</span>
             <h3>Failure-tolerant</h3>
             <p>If variant 3 of 5 fails you keep the other four — and can retry just that one.</p>
           </li>
-          <li>
+          <li class="panel half">
+            <span class="chip">Responsive</span>
             <h3>Works on phones</h3>
             <p>Responsive UI, light and dark mode, keyboard accessible, and no JavaScript build
             step.</p>
           </li>
-          <li>
+          <li class="panel big">
+            <span class="chip">Security</span>
             <h3>Secure by default</h3>
             <p>Localhost-only by default, optional login with AUTH_TOKEN, CSRF protection, and
             uploads validated by content, size and pixel count.</p>
@@ -113,182 +124,197 @@
       </div>
     </section>
 
+    <!-- Speed presets: the app's own cards, static -->
+    <section class="section" aria-labelledby="presets-title">
+      <div class="wrap">
+        <span class="chip eyebrow">Speed</span>
+        <h2 id="presets-title">Measured, not guessed</h2>
+        <p class="intro">Per-image times once the model is loaded, measured on an RTX 5070 Ti; the
+        first image of a job also pays the model load. Balanced is the default.</p>
+        <ul class="presets">
+          <li class="preset-card">
+            <span class="preset-name">Fast</span>
+            <span class="preset-facts">
+              <span class="preset-warm">14<span class="preset-unit">s</span></span>
+              <span class="preset-per">/ image</span>
+              <span class="preset-cold">first ~54 s</span>
+            </span>
+          </li>
+          <li class="preset-card default">
+            <span class="preset-name">Balanced</span>
+            <span class="preset-facts">
+              <span class="preset-warm">26<span class="preset-unit">s</span></span>
+              <span class="preset-per">/ image</span>
+              <span class="preset-cold">first ~73 s</span>
+            </span>
+          </li>
+          <li class="preset-card">
+            <span class="preset-name">Quality</span>
+            <span class="preset-facts">
+              <span class="preset-warm">107<span class="preset-unit">s</span></span>
+              <span class="preset-per">/ image</span>
+              <span class="preset-cold">first ~133 s</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <!-- Results -->
     <section class="section" id="results" aria-labelledby="results-title">
       <div class="wrap">
-        <p class="eyebrow">Results</p>
+        <span class="chip eyebrow">Results</span>
         <h2 id="results-title">Real output, measured on a real GPU</h2>
         <p class="intro">Everything below was generated on an NVIDIA RTX 5070 Ti. Times are per
         image once the model is loaded — the first image of a job takes longer.</p>
 
-        <h3 class="spaced">Edit an image</h3>
-        <blockquote class="prompt">&ldquo;make it a snowy winter scene with falling snow&rdquo;</blockquote>
-        <ul class="result-grid">
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/input.png" width="640" height="480"
-                alt="The original picture uploaded as the edit input."></div>
-              <figcaption>Input</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/fast.png" width="640" height="476"
-                alt="Fast preset result: the scene turned into a snowy winter scene with falling snow."></div>
-              <figcaption>Fast <span class="time">14 s</span></figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/balanced.png" width="640" height="476"
-                alt="Balanced preset result: the scene turned into a snowy winter scene with falling snow."></div>
-              <figcaption>Balanced <span class="time">26 s</span></figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/quality.png" width="640" height="476"
-                alt="Quality preset result: the scene turned into a snowy winter scene with falling snow."></div>
-              <figcaption>Quality <span class="time">107 s</span></figcaption>
-            </figure>
-          </li>
+        <h3 class="section-head">Edit an image</h3>
+        <blockquote class="prompt-quote">&ldquo;make it a snowy winter scene with falling snow&rdquo;</blockquote>
+        <ul class="frames cols-2">
+          <li><figure class="panel frame">
+            <img src="assets/img/input.png" width="640" height="480"
+              alt="The original picture uploaded as the edit input.">
+            <figcaption>Input</figcaption>
+          </figure></li>
+          <li><figure class="panel frame">
+            <img src="assets/img/fast.png" width="640" height="476"
+              alt="Fast preset result: the scene turned into a snowy winter scene with falling snow.">
+            <figcaption>Fast &middot; 14 s</figcaption>
+          </figure></li>
+          <li><figure class="panel frame">
+            <img src="assets/img/balanced.png" width="640" height="476"
+              alt="Balanced preset result: the scene turned into a snowy winter scene with falling snow.">
+            <figcaption>Balanced &middot; 26 s</figcaption>
+          </figure></li>
+          <li><figure class="panel frame">
+            <img src="assets/img/quality.png" width="640" height="476"
+              alt="Quality preset result: the scene turned into a snowy winter scene with falling snow.">
+            <figcaption>Quality &middot; 107 s</figcaption>
+          </figure></li>
         </ul>
         <p class="note">RTX 5070 Ti, 1.0 MP. First image of a job: fast 54 s, balanced 73 s,
         quality 133 s.</p>
 
-        <h3 class="spaced">Generate from text</h3>
-        <blockquote class="prompt">&ldquo;a cozy wooden cabin in a snowy pine forest at dusk, warm
+        <h3 class="section-head">Generate from text</h3>
+        <blockquote class="prompt-quote">&ldquo;a cozy wooden cabin in a snowy pine forest at dusk, warm
         light in the windows&rdquo;</blockquote>
-        <ul class="result-grid result-grid-squares">
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/t2i-fast.webp" width="1024" height="1024"
-                alt="Fast preset text-to-image result: a cozy wooden cabin in a snowy pine forest at dusk, warm light in the windows."></div>
-              <figcaption>Fast <span class="time">13 s</span></figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/t2i-balanced.webp" width="1024" height="1024"
-                alt="Balanced preset text-to-image result: a cozy wooden cabin in a snowy pine forest at dusk, warm light in the windows."></div>
-              <figcaption>Balanced <span class="time">24 s</span></figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/t2i-quality.webp" width="1024" height="1024"
-                alt="Quality preset text-to-image result: a cozy wooden cabin in a snowy pine forest at dusk, warm light in the windows."></div>
-              <figcaption>Quality <span class="time">223 s</span></figcaption>
-            </figure>
-          </li>
+        <ul class="frames cols-3">
+          <li><figure class="panel frame">
+            <img src="assets/img/t2i-fast.webp" width="1024" height="1024"
+              alt="Fast preset text-to-image result: a cozy wooden cabin in a snowy pine forest at dusk, warm light in the windows.">
+            <figcaption>Fast &middot; 13 s</figcaption>
+          </figure></li>
+          <li><figure class="panel frame">
+            <img src="assets/img/t2i-balanced.webp" width="1024" height="1024"
+              alt="Balanced preset text-to-image result: a cozy wooden cabin in a snowy pine forest at dusk, warm light in the windows.">
+            <figcaption>Balanced &middot; 24 s</figcaption>
+          </figure></li>
+          <li><figure class="panel frame">
+            <img src="assets/img/t2i-quality.webp" width="1024" height="1024"
+              alt="Quality preset text-to-image result: a cozy wooden cabin in a snowy pine forest at dusk, warm light in the windows.">
+            <figcaption>Quality &middot; 223 s</figcaption>
+          </figure></li>
         </ul>
-        <p class="note">RTX 5070 Ti, 1328 × 1328. First image of a job: fast 40 s, balanced 41 s,
-        quality 242 s.</p>
+        <p class="note">RTX 5070 Ti, 1328 &times; 1328. First image of a job: fast 40 s, balanced
+        41 s, quality 242 s.</p>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="section" id="screens" aria-labelledby="screens-title">
+      <div class="wrap">
+        <span class="chip eyebrow">Screens</span>
+        <h2 id="screens-title">A look at the app</h2>
+        <p class="intro">UI screenshots from the app, shown with the built-in mock backend and its
+        placeholder images.</p>
+        <div class="shot-hero">
+          <figure class="panel panel-glow frame">
+            <img src="assets/img/new-edit.png" width="1100" height="760"
+              alt="UI screenshot of the edit form with a source image and speed presets.">
+            <figcaption>New edit, desktop</figcaption>
+          </figure>
+          <figure class="panel shot-phone">
+            <img src="assets/img/new-edit-mobile-dark.png" width="390" height="1897"
+              alt="UI screenshot of the edit form on a phone in dark mode.">
+          </figure>
+        </div>
+        <ul class="frames cols-3">
+          <li><figure class="panel frame">
+            <img src="assets/img/history.png" width="1100" height="760"
+              alt="UI screenshot of the history page: past jobs as a gallery of cards.">
+            <figcaption>History</figcaption>
+          </figure></li>
+          <li><figure class="panel frame">
+            <img src="assets/img/job.png" width="1100" height="760"
+              alt="UI screenshot of a finished job page with its prompt, settings and result tiles.">
+            <figcaption>Finished job</figcaption>
+          </figure></li>
+          <li><figure class="panel frame">
+            <img src="assets/img/lightbox.png" width="1100" height="760"
+              alt="UI screenshot of the full-screen viewer over a finished result.">
+            <figcaption>Full-screen viewer</figcaption>
+          </figure></li>
+        </ul>
       </div>
     </section>
 
     <!-- How it works -->
     <section class="section" id="how-it-works" aria-labelledby="how-title">
       <div class="wrap">
-        <p class="eyebrow">How it works</p>
+        <span class="chip eyebrow">How it works</span>
         <h2 id="how-title">Four pieces, one machine</h2>
-        <ol class="flow">
+        <ol class="timeline">
           <li>
-            <p class="eyebrow step-no" aria-hidden="true"></p>
+            <span class="step-no" aria-hidden="true">01</span>
             <h3>Browser</h3>
             <p>The web UI — responsive, keyboard accessible, no JavaScript build step.</p>
-            <span class="arrow" aria-hidden="true">&rarr;</span>
           </li>
           <li>
-            <p class="eyebrow step-no" aria-hidden="true"></p>
+            <span class="step-no" aria-hidden="true">02</span>
             <h3>image-gen app</h3>
             <p>A FastAPI web app with a serial job queue; history is stored as plain files on
             disk.</p>
-            <span class="arrow" aria-hidden="true">&rarr;</span>
           </li>
           <li>
-            <p class="eyebrow step-no" aria-hidden="true"></p>
+            <span class="step-no" aria-hidden="true">03</span>
             <h3>ComfyUI container</h3>
             <p>A separate container runs the models. It has no auth and is never published beyond
             the app&rsquo;s network.</p>
-            <span class="arrow" aria-hidden="true">&rarr;</span>
           </li>
           <li>
-            <p class="eyebrow step-no" aria-hidden="true"></p>
+            <span class="step-no" aria-hidden="true">04</span>
             <h3>NVIDIA GPU</h3>
             <p>Your GPU does the work: Qwen-Image-Edit-2511 for edits, Qwen-Image-2512 for
             text-to-image.</p>
           </li>
         </ol>
-        <p class="note spaced">Clean context on every run: the GPU is freed (and checked) before
+        <p class="note">Clean context on every run: the GPU is freed (and checked) before
         and after each job, and each attempt starts from a fresh workflow and its own seed —
         nothing from a previous prompt can leak in.</p>
-      </div>
-    </section>
-
-    <!-- Screens -->
-    <section class="section" id="screens" aria-labelledby="screens-title">
-      <div class="wrap">
-        <p class="eyebrow">Screens</p>
-        <h2 id="screens-title">A look at the app</h2>
-        <p class="intro">UI screenshots from the app, shown with the built-in mock backend and its
-        placeholder images.</p>
-        <ul class="screens-grid">
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/history.png" width="1100" height="760"
-                alt="UI screenshot of the history page: past jobs in a gallery of plates."></div>
-              <figcaption>History</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/lightbox.png" width="1100" height="760"
-                alt="UI screenshot of the full-screen viewer over a finished result."></div>
-              <figcaption>Full-screen viewer</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <div class="plate"><img src="assets/img/new-edit.png" width="1100" height="760"
-                alt="UI screenshot of the edit form with a source image and speed presets."></div>
-              <figcaption>New edit, desktop</figcaption>
-            </figure>
-          </li>
-          <li class="phone-shot">
-            <figure>
-              <div class="plate"><img src="assets/img/new-edit-mobile-dark.png" width="390" height="1897"
-                alt="UI screenshot of the edit form on a phone in dark mode."></div>
-              <figcaption>New edit, phone &amp; dark mode</figcaption>
-            </figure>
-          </li>
-        </ul>
       </div>
     </section>
 
     <!-- Get started -->
     <section class="section" id="get-started" aria-labelledby="getstart-title">
       <div class="wrap">
-        <p class="eyebrow">Get started</p>
+        <span class="chip eyebrow">Get started</span>
         <h2 id="getstart-title">Three commands</h2>
-        <div class="split">
-          <div>
-            <h3>Requirements</h3>
-            <ul class="req-list">
-              <li>NVIDIA GPU with 16 GB VRAM (tested: RTX 5070 Ti) and a recent driver</li>
-              <li>NVIDIA Container Toolkit (CDI)</li>
-              <li>About 24 GB free RAM while models load</li>
-              <li>About 25 GB disk for models, plus about 14 GB for the optional text-to-image
-              files</li>
-              <li>Podman 5 (rootless) with podman-compose; make optional</li>
-            </ul>
+        <div class="getstart-grid">
+          <div class="panel code-sheet">
+            <pre><code>cp .env.example .env<span class="comment">     # defaults are fine: localhost only, bundled ComfyUI</span></code></pre>
+            <pre><code>make models<span class="comment">              # one-time download of ~23 GB, resumable, checksum-verified</span></code></pre>
+            <pre><code>make up<span class="comment">                  # builds the app image and starts everything</span></code></pre>
           </div>
           <div>
-            <h3>Install</h3>
-            <pre class="code" tabindex="0" aria-label="Install commands"><code>cp .env.example .env     # defaults are fine: localhost only, bundled ComfyUI
-make models              # one-time download of ~23 GB, resumable, checksum-verified
-make up                  # builds the app image and starts everything</code></pre>
-            <p class="note">Then open <a href="http://127.0.0.1:8765">http://127.0.0.1:8765</a>.</p>
+            <p class="intro">Then open <a href="http://127.0.0.1:8765">http://127.0.0.1:8765</a>.
+            You need:</p>
+            <ul class="req-chips">
+              <li class="chip">NVIDIA GPU with 16 GB VRAM (tested: RTX 5070 Ti)</li>
+              <li class="chip">NVIDIA Container Toolkit (CDI)</li>
+              <li class="chip">About 24 GB free RAM while models load</li>
+              <li class="chip">About 25 GB disk for models, +14 GB optional text-to-image files</li>
+              <li class="chip">Podman 5 (rootless) with podman-compose; make optional</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -297,13 +323,15 @@ make up                  # builds the app image and starts everything</code></pr
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p>image-gen &mdash; edit images on your own PC. Code: MIT. Models: Apache-2.0.
-      ComfyUI (GPL-3.0) and ComfyUI-GGUF (Apache-2.0) run in their own container.</p>
-      <p><a href="https://github.com/kazyklas/local-image-gen">Repository</a> &middot;
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="footer-name">image-gen</span>
+    <span class="footer-meta">Code MIT &middot; models Apache-2.0 &middot; ComfyUI (GPL-3.0) and
+    ComfyUI-GGUF (Apache-2.0) run in their own container.</span>
+    <span class="footer-links">
+      <a href="https://github.com/kazyklas/local-image-gen">Repository</a> &middot;
       <a href="https://github.com/kazyklas/local-image-gen/security/advisories/new">Report a
-      security issue</a></p>
-    </div>
+      security issue</a>
+    </span>
   </footer>
 </body>
 </html>

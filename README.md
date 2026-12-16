@@ -255,4 +255,6 @@ Python 3.12, FastAPI, ruff, mypy strict, pytest. Conventions and layout are in
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The self-hosted interface fonts are Geist and Geist Mono by
+Vercel, under the SIL Open Font License 1.1 (licence text:
+[`OFL-Geist.txt`](src/image_gen/web/static/fonts/OFL-Geist.txt), copied into the website build).

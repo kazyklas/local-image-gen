@@ -173,9 +173,12 @@ def test_no_horizontal_scroll_on_a_phone(browser: Browser, base_url: str, sample
     try:
         for path in ("/", "/history"):
             page.goto(base_url + path)
-            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), (
-                path
-            )
+            # clientWidth, not innerWidth: under mobile emulation innerWidth
+            # inflates to match overflowing content, which would mask exactly
+            # the overflow this test exists to catch.
+            assert page.evaluate(
+                "document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"
+            ), path
         # checkboxes/radios are excluded: their <label> is the 44px touch target
         small = page.evaluate(
             "[...document.querySelectorAll('button, a.button, input:not([type=hidden]):not([type=radio]):not([type=checkbox]), textarea')]"
