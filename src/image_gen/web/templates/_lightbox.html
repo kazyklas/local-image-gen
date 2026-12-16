@@ -1,0 +1,23 @@
+<dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-title">
+  <h2 id="lightbox-title" class="visually-hidden">{{ t('lightbox.title') }}</h2>
+  <div class="lightbox-stage" id="lightbox-stage">
+    <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="{{ t('lightbox.prev') }}">&lsaquo;</button>
+    <img id="lb-image" alt="" draggable="false">
+    <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="{{ t('lightbox.next') }}">&rsaquo;</button>
+  </div>
+  <p class="lb-caption" id="lb-caption" aria-live="polite"></p>
+  <p class="lb-counter" id="lb-counter"></p>
+  <div class="lb-actions">
+    <button type="button" class="button" id="lb-toggle" aria-pressed="false">{{ t('lightbox.compare_toggle') }}</button>
+    <button type="button" class="button" id="lb-hold">{{ t('lightbox.compare_hold') }}</button>
+    <a class="button" id="lb-download" href="#" download>{{ t('lightbox.download') }}</a>
+    <form method="post" id="lb-use-form" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token or '' }}">
+      <button type="submit" class="button">{{ t('lightbox.use_as_source') }}</button>
+    </form>
+    <a class="button" id="lb-reuse" href="#">{{ t('lightbox.reuse') }}</a>
+    <button type="button" class="button destructive" id="lb-delete" data-confirm="{{ t('job.delete_confirm') }}">{{ t('lightbox.delete') }}</button>
+    <button type="button" class="button" id="lb-close">{{ t('lightbox.close') }}</button>
+  </div>
+  <p class="hint">{{ t('lightbox.keys') }}</p>
+</dialog>

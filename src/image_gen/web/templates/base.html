@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="csrf-token" content="{{ csrf_token or '' }}">
+  <title>{% block title %}{{ t('app.name') }}{% endblock %}</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <script type="application/json" id="i18n">{{ js_strings | tojson }}</script>
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body data-page="{% block page %}{% endblock %}">
+  <a class="skip-link" href="#main">{{ t('nav.skip') }}</a>
+  <header class="site-header">
+    <a href="/" class="brand">{{ t('app.name') }}</a>
+    <nav aria-label="Main">
+      <a href="/" {% if active == 'new' %}aria-current="page"{% endif %}>{{ t('nav.new') }}</a>
+      <a href="/history" {% if active == 'history' %}aria-current="page"{% endif %}>{{ t('nav.history') }}</a>
+      {% if auth_enabled %}
+      <form method="post" action="/logout" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token or '' }}">
+        <button type="submit" class="link-button">{{ t('nav.logout') }}</button>
+      </form>
+      {% endif %}
+    </nav>
+    <span class="version">v{{ version }}</span>
+  </header>
+  <div class="banners">
+    {% if backend_name == 'mock' %}
+    <div class="banner banner-warn" role="status">{{ t('banner.mock') }}</div>
+    {% endif %}
+    {% if show_no_auth %}
+    <div class="banner banner-warn" role="alert">{{ t('banner.no_auth') }}</div>
+    {% endif %}
+    {% if report is defined and report and not report.ready %}
+    <div class="banner banner-error" role="alert">
+      <strong>{{ t('banner.not_ready') }}</strong>
+      <ul>
+        {% for item in report.items if not item.ok and item.severity == "error" %}
+        <li><code>{{ item.name }}</code> &ndash; {{ item.detail }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% elif report is defined and report and report.banner_warnings %}
+    <div class="banner banner-warn" role="status">
+      <strong>{{ t('banner.warnings') }}</strong>
+      <ul>
+        {% for item in report.banner_warnings %}
+        <li><code>{{ item.name }}</code> &ndash; {{ item.detail }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  {% block after_main %}{% endblock %}
+</body>
+</html>

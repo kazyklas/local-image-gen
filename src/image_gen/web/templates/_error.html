@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ t('error.title') }} - {{ t('app.name') }}{% endblock %}
+{% block page %}error{% endblock %}
+{% block content %}
+<h1>{{ t('error.title') }}</h1>
+<p role="alert"><strong>{{ status }}</strong> &ndash; {{ message }}</p>
+<p><a class="button" href="/">{{ t('error.back') }}</a></p>
+{% endblock %}

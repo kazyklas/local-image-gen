@@ -1,0 +1,18 @@
+# Optional: run the app on the host network, for an external ComfyUI that only listens on the
+# host's loopback (127.0.0.1:8188), which is how it is usually set up and what you should do:
+# ComfyUI has no authentication. Verified: a bridged container cannot reach 127.0.0.1 of the
+# host, a host-network container can.
+#
+#   COMPOSE_PROFILES=external-comfyui podman compose -f compose.yaml -f compose.host-network.yaml up -d
+#
+# The app then listens directly on ${APP_HOST:-127.0.0.1}:${APP_PORT:-8765} of the host, so
+# `ports:` does not apply and is reset.
+services:
+  app:
+    network_mode: host
+    ports: !reset []
+    environment:
+      APP_HOST: ${APP_HOST:-127.0.0.1}
+      APP_PORT: ${APP_PORT:-8765}
+      COMFY_URL: ${COMFY_URL:-http://127.0.0.1:8188}
+      OLLAMA_URL: ${OLLAMA_URL:-}

@@ -1,0 +1,44 @@
+name: Release
+
+# Runs when a version tag is pushed (the owner creates the tag; nothing here is automatic
+# otherwise). Builds the app image with Podman and publishes it to GHCR with the built-in
+# GITHUB_TOKEN. Tags: X.Y.Z, X.Y and latest (the last two not for pre-releases like v1.0.0-rc1).
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/kazyklas/local-image-gen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        # Docker *format* keeps the HEALTHCHECK, which the OCI format drops.
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          podman build --format docker --target runtime \
+            --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            --label org.opencontainers.image.version="$version" \
+            --label org.opencontainers.image.licenses=MIT \
+            -t image-gen:release .
+      - name: Push to GHCR
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          version="${GITHUB_REF_NAME#v}"
+          tags="$version"
+          case "$version" in
+            *-*) ;;  # pre-release: only the exact tag
+            *) tags="$tags ${version%.*} latest" ;;
+          esac
+          for tag in $tags; do
+            podman push image-gen:release "$IMAGE:$tag"
+          done

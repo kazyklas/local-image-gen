@@ -1,0 +1,15 @@
+# Optional: ISOLATION=restart (restart the ComfyUI container after every job).
+#
+# SECURITY WARNING: this mounts the container engine socket into the app container.
+# Anyone who can run code in the app container can then control every container on the host
+# (the engine socket is root-equivalent for your user). Use only on a trusted single-user machine.
+# Usage: podman compose -f compose.yaml -f compose.isolation.yaml up -d
+# Rootless socket: CONTAINER_SOCKET_HOST=$XDG_RUNTIME_DIR/podman/podman.sock
+# (start it with `systemctl --user enable --now podman.socket`).
+services:
+  app:
+    environment:
+      ISOLATION: restart
+      CONTAINER_SOCKET: /run/container-engine.sock
+    volumes:
+      - ${CONTAINER_SOCKET_HOST:?set CONTAINER_SOCKET_HOST to the engine socket path}:/run/container-engine.sock

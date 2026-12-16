@@ -1,0 +1,110 @@
+# Speed presets (data, not code). A preset is `verified: true` only when it carries a `measured`
+# block from a real run (scripts/phase0_baseline.py, docs/BACKENDS.md). Numbers are for a 1.0 MP
+# output on an RTX 5070 Ti (16 GB), ComfyUI 0.45.2, Qwen-Image-Edit-2511 Q4_K_M; `seconds_cold`
+# includes loading the model after /free (the case at the start of every job), `seconds_warm`
+# is a further image in the same job. `peak_vram_mb` is device-wide (includes ~1 GB desktop).
+#
+# fast:     the 8-step Lightning LoRA run for 4 steps (D-18 candidate b: works without the optional
+#           4-step download; output judged coherent in Phase 0).
+# balanced: Lightning 8-step LoRA at 8 steps, CFG 1.0 (the reference default).
+# quality:  no LoRA, 20 steps, CFG 4 (Qwen's own reference uses 40 / 4.0: 213 s warm, not worth it).
+#
+# `t2i:` is the optional text-to-image variant of a preset (Qwen-Image-2512, workflows/t2i.json):
+# its own steps/CFG/LoRA, because the edit Lightning LoRA does not work on the base model.
+# The `t2i:` `measured` blocks come from jobs submitted through the app (docs/BACKENDS.md,
+# "Text-to-image"), at the default 1:1 format (1328 x 1328); the start page shows them in
+# text-to-image mode.
+default: balanced
+presets:
+  fast:
+    label: Fast
+    steps: 4
+    cfg: 1.0
+    shift: 3.1
+    lora:
+      name: Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors
+      strength: 1.0
+    timeout_s: 300
+    negative_effective: false
+    verified: true
+    t2i:
+      steps: 4
+      cfg: 1.0
+      lora:
+        name: Qwen-Image-2512-Lightning-8steps-V1.0-bf16.safetensors
+        strength: 1.0
+      timeout_s: 600
+      negative_effective: false
+      measured:
+        seconds_cold: 40.2
+        seconds_warm: 13.13
+        peak_vram_mb: 14587
+        comfy_version: 0.46.0
+        date: '2026-12-16'
+    measured:
+      seconds_cold: 54.17
+      seconds_warm: 14.04
+      peak_vram_mb: 14675
+      comfy_version: 0.45.2
+      date: '2026-11-15'
+    notes: "8-step LoRA at 4 steps; coherent in Phase 0 (synthetic scene). Fastest, least refined."
+  balanced:
+    label: Balanced
+    steps: 8
+    cfg: 1.0
+    shift: 3.1
+    lora:
+      name: Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors
+      strength: 1.0
+    timeout_s: 600
+    negative_effective: false
+    verified: true
+    t2i:
+      steps: 8
+      cfg: 1.0
+      lora:
+        name: Qwen-Image-2512-Lightning-8steps-V1.0-bf16.safetensors
+        strength: 1.0
+      timeout_s: 600
+      negative_effective: false
+      measured:
+        seconds_cold: 41.22
+        seconds_warm: 24.18
+        peak_vram_mb: 14588
+        comfy_version: 0.46.0
+        date: '2026-12-16'
+    measured:
+      seconds_cold: 73.29
+      seconds_warm: 26.06
+      peak_vram_mb: 14771
+      comfy_version: 0.45.2
+      date: '2026-11-15'
+    notes: "Reference default; good detail for the time."
+  quality:
+    label: Quality
+    steps: 20
+    cfg: 4.0
+    shift: 3.1
+    lora: null
+    timeout_s: 1200
+    negative_effective: true
+    verified: true
+    t2i:
+      steps: 50
+      cfg: 4.0
+      lora: null
+      timeout_s: 1800
+      negative_effective: true
+      measured:
+        seconds_cold: 241.71
+        seconds_warm: 222.69
+        peak_vram_mb: 14556
+        comfy_version: 0.46.0
+        date: '2026-12-16'
+    measured:
+      seconds_cold: 132.58
+      seconds_warm: 107.23
+      peak_vram_mb: 14593
+      comfy_version: 0.45.2
+      date: '2026-11-15'
+    notes: "No LoRA, CFG 4: smoothest result and the only preset where the negative prompt has an effect."

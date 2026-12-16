@@ -1,0 +1,106 @@
+# image-gen stack. Copy .env.example to .env first (it selects the `bundled` profile).
+#
+#   make models && make up                     # bundled ComfyUI (default)
+#   COMPOSE_PROFILES=external-comfyui          # use your own ComfyUI; set COMFY_URL too
+#
+# Runs on rootless Podman (`podman compose`, with podman-compose as the provider). The GPU is
+# passed through CDI: `sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml` once
+# (NixOS: `hardware.nvidia-container-toolkit.enable`). Rootful/systemd: see docs/nixos.md.
+name: image-gen
+
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+      args:
+        PUID: ${PUID:-1000}
+        PGID: ${PGID:-1000}
+    image: image-gen:local
+    user: "${PUID:-1000}:${PGID:-1000}"
+    # Keep the host user's id inside the container: without it uid 1000 in the container is a
+    # sub-uid on the host and cannot write to the bind-mounted data folder.
+    userns_mode: keep-id
+    restart: unless-stopped
+    ports:
+      # Localhost only by default. ComfyUI has no auth: never publish it beyond localhost.
+      - "${APP_PUBLISH_HOST:-127.0.0.1}:${APP_PORT:-8765}:8765"
+    environment:
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "8765"
+      APP_PUBLISH_HOST: ${APP_PUBLISH_HOST:-127.0.0.1}
+      DATA_DIR: /data
+      BACKEND: ${BACKEND:-comfyui}
+      COMFY_URL: ${COMFY_URL:-http://comfyui:8188}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      ISOLATION: ${ISOLATION:-none}
+      COMFY_CONTAINER_NAME: ${COMFY_CONTAINER_NAME:-image-gen-comfyui}
+      ATTEMPT_TIMEOUT_S: ${ATTEMPT_TIMEOUT_S:-600}
+      QUEUE_WAIT_S: ${QUEUE_WAIT_S:-120}
+      FREE_VERIFY_TIMEOUT_S: ${FREE_VERIFY_TIMEOUT_S:-30}
+      VRAM_RELEASED_MAX_MB: ${VRAM_RELEASED_MAX_MB:-1536}
+      FREE_VERIFY_MODE: ${FREE_VERIFY_MODE:-strict}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20}
+      MAX_PIXELS: ${MAX_PIXELS:-40000000}
+      MAX_MEGAPIXELS: ${MAX_MEGAPIXELS:-2.0}
+      MAX_QUEUE: ${MAX_QUEUE:-20}
+      MIN_FREE_DISK_GB: ${MIN_FREE_DISK_GB:-10}
+      RATE_LIMIT_SUBMIT_PER_MIN: ${RATE_LIMIT_SUBMIT_PER_MIN:-10}
+      RETENTION_DAYS: ${RETENTION_DAYS:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      METRICS_ENABLED: ${METRICS_ENABLED:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      AUTH_TOKEN: ${AUTH_TOKEN:-}
+      AUTH_TOKEN_FILE: ${AUTH_TOKEN_FILE:-}
+    # Services on the host (external ComfyUI, Ollama) are reachable as host.containers.internal,
+    # which Podman adds to every container.
+    volumes:
+      - ${DATA_HOST_DIR:-./data}:/data
+
+  comfyui:
+    profiles: ["bundled"]
+    # Same image, digest pin and flags as the NixOS ComfyUI deployment.
+    image: ${COMFY_IMAGE:-docker.io/yanwk/comfyui-boot:cu130-slim-v2@sha256:ad3e5eb6b791a93a5f62d5ce8007ee02fb1ecfbab9b758d4da0f6e95809f5a9d}
+    container_name: ${COMFY_CONTAINER_NAME:-image-gen-comfyui}
+    restart: unless-stopped
+    shm_size: 8g
+    security_opt:
+      - label=disable
+    environment:
+      CLI_ARGS: "--reserve-vram ${COMFY_RESERVE_VRAM_GB:-1}"
+    # No `ports:` on purpose: only the app network reaches ComfyUI. To open it on
+    # 127.0.0.1:8188 for debugging add `-f compose.comfy-publish.yaml`.
+    volumes:
+      - ${COMFY_DATA_DIR:-./comfy-data}/models:/root/ComfyUI/models
+      - ${COMFY_DATA_DIR:-./comfy-data}/input:/root/ComfyUI/input
+      - ${COMFY_DATA_DIR:-./comfy-data}/output:/root/ComfyUI/output
+      - ${COMFY_DATA_DIR:-./comfy-data}/custom_nodes:/root/ComfyUI/custom_nodes
+      - ${COMFY_DATA_DIR:-./comfy-data}/user:/root/ComfyUI/user
+      - ${COMFY_DATA_DIR:-./comfy-data}/cache:/root/.cache
+      - ${COMFY_DATA_DIR:-./comfy-data}/config:/root/.config
+      - ${COMFY_DATA_DIR:-./comfy-data}/local:/root/.local
+      - ${COMFY_DATA_DIR:-./comfy-data}/user-scripts:/root/user-scripts
+    # GPU through CDI (see the header). Rootless Podman maps the container's root onto your user,
+    # so files ComfyUI writes into the bind mounts stay yours.
+    devices:
+      - nvidia.com/gpu=all
+
+  # One-shot tool: `make models`. Never started by `up`.
+  models:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: bootstrap
+      args:
+        PUID: ${PUID:-1000}
+        PGID: ${PGID:-1000}
+    image: image-gen-bootstrap:local
+    user: "${PUID:-1000}:${PGID:-1000}"
+    userns_mode: keep-id
+    restart: "no"
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    command: ["python", "-m", "image_gen.bootstrap", "--dest", "/comfy"]
+    volumes:
+      - ${COMFY_DATA_DIR:-./comfy-data}:/comfy

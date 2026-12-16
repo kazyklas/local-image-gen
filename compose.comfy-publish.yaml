@@ -1,0 +1,6 @@
+# Optional: publish the bundled ComfyUI on this machine only (debugging / Phase 0).
+# ComfyUI has no authentication. Never change 127.0.0.1 to another address.
+services:
+  comfyui:
+    ports:
+      - "127.0.0.1:8188:8188"
